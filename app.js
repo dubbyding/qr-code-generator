@@ -15,6 +15,8 @@ const hint = document.querySelector(".hint");
 const defaultUrl = "https://example.com";
 dataInput.value = defaultUrl;
 
+const maxOverlaySide = 512;
+
 const state = {
   data: defaultUrl,
   colorForeground: foregroundInput.value,
@@ -111,6 +113,44 @@ const applyDataValue = (value) => {
   }
 };
 
+const normalizeImage = (dataUrl) =>
+  new Promise((resolve, reject) => {
+    const imageElement = new Image();
+    imageElement.crossOrigin = "anonymous";
+    imageElement.onload = () => {
+      const { width, height } = imageElement;
+      if (!width || !height) {
+        resolve(dataUrl);
+        return;
+      }
+
+      const largestSide = Math.max(width, height);
+      const scale = largestSide > maxOverlaySide ? maxOverlaySide / largestSide : 1;
+      const canvasSize = Math.round(largestSide * scale);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = canvasSize;
+      canvas.height = canvasSize;
+      const context = canvas.getContext("2d");
+      if (!context) {
+        resolve(dataUrl);
+        return;
+      }
+
+      context.clearRect(0, 0, canvasSize, canvasSize);
+
+      const drawWidth = Math.round(width * scale);
+      const drawHeight = Math.round(height * scale);
+      const dx = Math.round((canvasSize - drawWidth) / 2);
+      const dy = Math.round((canvasSize - drawHeight) / 2);
+
+      context.drawImage(imageElement, dx, dy, drawWidth, drawHeight);
+      resolve(canvas.toDataURL("image/png"));
+    };
+    imageElement.onerror = () => reject(new Error("Failed to load overlay image."));
+    imageElement.src = dataUrl;
+  });
+
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   const value = dataInput.value.trim();
@@ -165,9 +205,20 @@ imageInput.addEventListener("change", () => {
   }
 
   const reader = new FileReader();
-  reader.onload = (loadEvent) => {
-    state.imageDataUrl = loadEvent.target?.result;
-    syncQrCode();
+  reader.onload = async (loadEvent) => {
+    try {
+      const dataUrl = loadEvent.target?.result;
+      if (typeof dataUrl !== "string") {
+        throw new Error("Unsupported image format.");
+      }
+      const normalisedImage = await normalizeImage(dataUrl);
+      state.imageDataUrl = normalisedImage;
+      syncQrCode();
+    } catch (error) {
+      console.error(error);
+      state.imageDataUrl = null;
+      syncQrCode();
+    }
   };
   reader.readAsDataURL(file);
 });

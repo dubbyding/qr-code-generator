@@ -26,3 +26,5 @@ Create fully customised QR codes in the browser. Paste any URL or text, tailor t
 
 ## License
 This project is provided as-is. Adapt it freely for your own needs.
+
+Created by [Raj Maharjan (dubbyding)](https://www.linkedin.com/in/rajmaharjan-dev/) · [GitHub](https://github.com/dubbyding).
