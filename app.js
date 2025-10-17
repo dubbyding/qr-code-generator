@@ -229,3 +229,13 @@ downloadButton.addEventListener("click", () => {
 
 // Show the default QR code on load so users see immediate feedback.
 syncQrCode();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./service-worker.js")
+      .catch((error) => {
+        console.error("Service worker registration failed:", error);
+      });
+  });
+}

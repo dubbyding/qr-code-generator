@@ -8,6 +8,7 @@ Create fully customised QR codes in the browser. Paste any URL or text, tailor t
 - Adjustable corner styles, margin, and error correction level
 - Optional centre image upload with resizable footprint
 - One-click PNG download of the current design
+- Installable Progressive Web App with offline-ready experience
 
 ## Getting Started
 
@@ -23,6 +24,12 @@ Create fully customised QR codes in the browser. Paste any URL or text, tailor t
 - Styles are found in `style.css`; update the palette or layout there.
 - Behaviour lives in `app.js`, which manages form state and QR rendering.
 - The QR library is loaded via CDN. If you need offline use, download the script locally and update the `<script>` tag in `index.html`.
+- Service worker registration happens in `app.js`. Cache configuration is located in `service-worker.js`.
+
+## Progressive Web App
+- The manifest (`manifest.webmanifest`) defines icons and theme colours for install banners.
+- Static assets are precached; after the first visit the app shell works offline.
+- To install, open the site over HTTPS in a supporting browser (Chrome, Edge, Safari) and use the “Install app” or “Add to Home Screen” option.
 
 ## License
 This project is provided as-is. Adapt it freely for your own needs.
